@@ -36,6 +36,21 @@
       position: relative;
     }
 
+    #heartsCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #heartsCanvas.active {
+      opacity: 1;
+    }
+
     .intro-overlay {
       position: fixed;
       inset: 0;
@@ -161,21 +176,6 @@
       gap: 12px;
     }
 
-    .play-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, #e84b72, #b8294c);
-      color: #fff;
-      font-size: 1.1rem;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 6px 14px rgba(224, 62, 101, 0.28);
-    }
-
     .track-info {
       flex: 1;
       min-width: 0;
@@ -223,7 +223,6 @@
       height: 5px;
       background: var(--accent);
       border-radius: 2px;
-      transition: height 0.2s ease;
     }
 
     .eq.playing span:nth-child(1) { animation: eq 0.6s infinite ease-in-out; }
@@ -354,6 +353,8 @@
 </head>
 <body>
 
+  <canvas id="heartsCanvas"></canvas>
+
   <div class="intro-overlay" id="intro">
     <button class="envelope-btn" id="openBtn" aria-label="Abrir carta">💌</button>
     <div class="intro-title">Tienes una carta, Evelin</div>
@@ -369,7 +370,6 @@
     <p class="subtitle">Para mi persona favorita, mi novia y mi lugar feliz.</p>
 
     <div class="music-box">
-      <button class="play-btn" id="playBtn" type="button" aria-label="Reproducir">▶</button>
       <div class="track-info">
         <div class="track-title">La constante</div>
         <div class="track-artist">Enrique Bunbury</div>
@@ -430,41 +430,100 @@
     const openBtn = document.getElementById("openBtn");
     const mainCard = document.getElementById("mainCard");
     const estado = document.getElementById("estado");
-    const playBtn = document.getElementById("playBtn");
     const songAudio = document.getElementById("songAudio");
     const progressBar = document.getElementById("progressBar");
     const eq = document.getElementById("eq");
 
-    let userPaused = false;
-    let needsUnlock = false;
+    // Lluvia de corazones (se activa al abrir la carta)
+    const canvas = document.getElementById("heartsCanvas");
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let hearts = [];
+    let rainActive = false;
+    let spawnTimer = null;
 
-    function setPlayingUI(playing) {
-      eq.classList.toggle("playing", playing);
-      playBtn.textContent = playing ? "❚❚" : "▶";
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
     }
+    window.addEventListener("resize", resize);
+    resize();
 
-    async function startSong(fromUserAction = false) {
-      try {
-        songAudio.load();
-        await songAudio.play();
-        userPaused = false;
-        needsUnlock = false;
-        setPlayingUI(true);
-        estado.textContent = "";
-        return true;
-      } catch {
-        setPlayingUI(false);
-        if (!fromUserAction) {
-          needsUnlock = true;
-          estado.textContent = "Toca la pantalla o ▶ para activar el audio.";
-        } else {
-          estado.textContent = "No se pudo reproducir; usa 'Abrir ↗' para escucharla.";
-        }
-        return false;
+    const colors = ["#ff4d79", "#ff7597", "#ffb3c6", "#e03e65", "#ffd166"];
+
+    class Heart {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = -20;
+        this.size = Math.random() * 12 + 8;
+        this.speedY = Math.random() * 2.2 + 1.2;
+        this.speedX = (Math.random() - 0.5) * 1.1;
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.04;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.rotation += this.rotSpeed;
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        const s = this.size / 2;
+        ctx.moveTo(0, s * 0.5);
+        ctx.bezierCurveTo(-s * 1.4, -s * 0.6, -s * 0.6, -s * 1.6, 0, -s * 0.6);
+        ctx.bezierCurveTo(s * 0.6, -s * 1.6, s * 1.4, -s * 0.6, 0, s * 0.5);
+        ctx.fill();
+        ctx.restore();
       }
     }
 
-    // Intento silencioso/temprano al cargar (muchos navegadores lo bloquean hasta el clic)
+    function startHeartRain() {
+      if (rainActive) return;
+      rainActive = true;
+      canvas.classList.add("active");
+      for (let i = 0; i < 28; i++) {
+        const h = new Heart();
+        h.y = Math.random() * height;
+        hearts.push(h);
+      }
+      spawnTimer = setInterval(() => {
+        if (hearts.length < 130) hearts.push(new Heart());
+      }, 240);
+    }
+
+    function animateHearts() {
+      ctx.clearRect(0, 0, width, height);
+      if (rainActive) {
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const h = hearts[i];
+          h.update();
+          h.draw();
+          if (h.y > height + 30) hearts.splice(i, 1);
+        }
+      }
+      requestAnimationFrame(animateHearts);
+    }
+    animateHearts();
+
+    // Reproducción automática al abrir la carta (sin botón de play)
+    async function autoplaySong() {
+      try {
+        songAudio.muted = false;
+        await songAudio.play();
+        eq.classList.add("playing");
+        estado.textContent = "";
+      } catch {
+        eq.classList.remove("playing");
+        estado.textContent = "Si el navegador bloquea el sonido, usa 'Abrir ↗'.";
+      }
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       songAudio.load();
     });
@@ -472,15 +531,9 @@
     openBtn.addEventListener("click", () => {
       intro.classList.add("hidden");
       mainCard.classList.add("visible");
-      startSong(true);
+      startHeartRain();
+      autoplaySong();
     });
-
-    // Respaldo: si el navegador bloqueó el audio al abrir, se activa en el primer toque
-    document.addEventListener("pointerdown", () => {
-      if (needsUnlock && !userPaused && songAudio.paused) {
-        startSong(true);
-      }
-    }, { passive: true });
 
     const btnPosdata = document.getElementById("btnPosdata");
     const notaExtra = document.getElementById("notaExtra");
@@ -499,18 +552,9 @@
       });
     });
 
-    playBtn.addEventListener("click", async () => {
-      if (songAudio.paused) {
-        await startSong(true);
-      } else {
-        userPaused = true;
-        songAudio.pause();
-        setPlayingUI(false);
-      }
-    });
-
-    songAudio.addEventListener("play", () => setPlayingUI(true));
-    songAudio.addEventListener("pause", () => setPlayingUI(false));
+    songAudio.addEventListener("play", () => eq.classList.add("playing"));
+    songAudio.addEventListener("pause", () => eq.classList.remove("playing"));
+    songAudio.addEventListener("ended", () => eq.classList.remove("playing"));
 
     songAudio.addEventListener("timeupdate", () => {
       if (songAudio.duration) {
@@ -519,11 +563,9 @@
     });
 
     songAudio.addEventListener("error", () => {
-      setPlayingUI(false);
-      estado.textContent = "No se encontró la-constante.mp3; usa 'Abrir ↗' para escucharla.";
+      eq.classList.remove("playing");
+      estado.textContent = "No se encontró la-constante.mp3; usa 'Abrir ↗'.";
     });
-
-    songAudio.addEventListener("ended", () => setPlayingUI(false));
   </script>
 </body>
 </html>
