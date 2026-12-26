@@ -426,7 +426,7 @@
 
   <div class="intro-overlay" id="intro">
     <button class="envelope-btn" id="openBtn" aria-label="Abrir carta">💌</button>
-    <div class="intro-title">Tienes una carta, Evelin</div>
+    <div class="intro-title">Tienes una carta, Eve</div>
     <p class="intro-sub">Toca para abrir la carta</p>
   </div>
 
@@ -435,7 +435,7 @@
       <div class="badge">🎂 Hoy es tu día</div>
     </div>
 
-    <h1>Feliz cumpleaños, Evelin</h1>
+    <h1>Feliz cumpleaños, BIZOCOCHITO</h1>
     <p class="subtitle">Para mi persona favorita, mi novia y mi lugar feliz.</p>
 
     <div class="music-box">
@@ -475,7 +475,7 @@
     </article>
 
     <section class="gallery-section">
-      <div class="section-title">📸 Nuestros recuerdos</div>
+      <div class="section-title">📸 ERES MUY ESPECIAL AMOR</div>
       <div class="photo-grid">
         <div class="photo-item"><img src="foto1.JPEG?v=1" alt="Recuerdo 1" loading="lazy" /></div>
         <div class="photo-item"><img src="foto2.JPEG?v=1" alt="Recuerdo 2" loading="lazy" /></div>
@@ -486,7 +486,7 @@
       </div>
 
       <div class="video-wrap">
-        <video id="memoryVideo" src="recuerdo.mp4?v=1" controls preload="metadata" playsinline></video>
+        <video id="memoryVideo" src="recuerdo.mp4?v=1" autoplay muted loop controls preload="auto" playsinline></video>
       </div>
     </section>
 
@@ -620,10 +620,10 @@
       mainCard.classList.add("visible");
       startHeartRain();
       autoplaySong();
-    });
 
-    memoryVideo.addEventListener("play", () => {
-      if (!songAudio.paused) songAudio.pause();
+      memoryVideo.muted = true;
+      memoryVideo.currentTime = 0;
+      memoryVideo.play().catch(() => {});
     });
 
     const lightbox = document.getElementById("lightbox");
