@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para Evelin ❤️</title>
+  <style>
+    :root {
+      --bg-1: #1a0d14;
+      --bg-2: #3d1828;
+      --card: rgba(255, 250, 252, 0.96);
+      --text: #2e1922;
+      --muted: #7a5263;
+      --accent: #e03e65;
+      --accent-dark: #a82445;
+      --soft: #fdebf0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1));
+      color: var(--text);
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: radial-gradient(circle at center, #4a1c30 0%, #1a0d14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+
+    .intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-btn {
+      background: linear-gradient(135deg, #ff5f84, #c92c54);
+      border: none;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(255, 95, 132, 0.7), 0 18px 40px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+      margin-bottom: 24px;
+      transition: transform 0.2s ease;
+    }
+
+    .envelope-btn:active {
+      transform: scale(0.9);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 95, 132, 0.65); }
+      70% { box-shadow: 0 0 0 26px rgba(255, 95, 132, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 95, 132, 0); }
+    }
+
+    .intro-title {
+      color: #fff;
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .intro-sub {
+      color: #f4cbd6;
+      font-size: 1rem;
+      max-width: 280px;
+      line-height: 1.5;
+    }
+
+    .card {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 32px 24px;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transform: translateY(20px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+
+    .card.visible {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--soft);
+      color: var(--accent-dark);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 6vw, 2.5rem);
+      line-height: 1.15;
+      color: var(--accent-dark);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 18px;
+      font-style: italic;
+    }
+
+    .music-box {
+      background: #fff5f8;
+      border: 1px solid #f3c8d4;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .play-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #e84b72, #b8294c);
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(224, 62, 101, 0.28);
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 5px;
+      background: #f0d5de;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.2s linear;
+    }
+
+    .eq {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 18px;
+    }
+
+    .eq span {
+      width: 3px;
+      height: 5px;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+
+    .eq.playing span:nth-child(1) { animation: eq 0.6s infinite ease-in-out; }
+    .eq.playing span:nth-child(2) { animation: eq 0.45s infinite ease-in-out 0.1s; }
+    .eq.playing span:nth-child(3) { animation: eq 0.7s infinite ease-in-out 0.2s; }
+
+    @keyframes eq {
+      0%, 100% { height: 4px; }
+      50% { height: 18px; }
+    }
+
+    .music-link {
+      font-size: 0.78rem;
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .letter p {
+      font-size: 1.02rem;
+      line-height: 1.75;
+      margin-bottom: 15px;
+      color: var(--text);
+    }
+
+    .actions {
+      display: flex;
+      margin-top: 22px;
+    }
+
+    button.action-btn {
+      width: 100%;
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    button.action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-secondary {
+      background: var(--soft);
+      color: var(--accent-dark);
+    }
+
+    .secret {
+      display: none;
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff0f4, #fde3ea);
+      border-left: 5px solid var(--accent);
+      color: var(--accent-dark);
+      font-weight: 600;
+      line-height: 1.6;
+      animation: fadeSlide 0.4s ease-out;
+    }
+
+    .secret.show {
+      display: block;
+    }
+
+    .coupons-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed #e6c6d0;
+    }
+
+    .coupons-title {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .coupons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .coupon {
+      background: #fff;
+      border: 1.5px dashed #e08fa4;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .coupon.redeemed {
+      background: #f5f5f5;
+      border-color: #ccc;
+      color: #888;
+      text-decoration: line-through;
+      transform: scale(0.95);
+    }
+
+    .status {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="intro-overlay" id="intro">
+    <button class="envelope-btn" id="openBtn" aria-label="Abrir sorpresa">💌</button>
+    <div class="intro-title">Tienes una carta, Evelin</div>
+    <p class="intro-sub">Toca el sobre para abrir tu regalo de cumpleaños</p>
+  </div>
+
+  <main class="card" id="mainCard">
+    <div class="header-row">
+      <div class="badge">🎂 Hoy es tu día</div>
+    </div>
+
+    <h1>Feliz cumpleaños, Evelin</h1>
+    <p class="subtitle">Para mi persona favorita, mi novia y mi lugar feliz.</p>
+
+    <div class="music-box">
+      <button class="play-btn" id="playBtn" type="button" aria-label="Reproducir">▶</button>
+      <div class="track-info">
+        <div class="track-title">La constante</div>
+        <div class="track-artist">Enrique Bunbury</div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+      <div class="eq" id="eq">
+        <span></span><span></span><span></span>
+      </div>
+      <a
+        class="music-link"
+        href="https://open.spotify.com/search/Enrique%20Bunbury%20La%20constante"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Abrir ↗</a>
+    </div>
+
+    <!-- Coloca la-constante.mp3 en la misma carpeta que index.html -->
+    <audio id="songAudio" src="./la-constante.mp3" preload="metadata"></audio>
+
+    <article class="letter" id="carta">
+      <p>
+        Hoy despierto pensando en todo lo que eres y en la suerte tan grande que tengo de poder llamarte mi novia. No es solo un día más en el calendario: es el día en que llegó al mundo la persona que cambió mis rutinas, que me enseñó a mirar las cosas con más calma y que, sin hacer ruido, se volvió mi lugar favorito.
+      </p>
+      <p>
+        Gracias por cada conversación que se alarga hasta tarde, por tu paciencia en los días pesados, por tus risas que arreglan cualquier mal humor y por la forma tan genuina en la que estás presente. Me encanta admirarte: tu carácter, tu corazón, tus metas y esa mezcla de ternura y fuerza que te hace única.
+      </p>
+      <p>
+        En este nuevo año te deseo exactamente lo que te hace bien: salud, paz mental, proyectos que te emocionen, cero culpas por descansar y personas que te cuiden con la misma nobleza con la que tú das.
+      </p>
+      <p>
+        Y pase lo que pase, aquí voy a seguir: para escucharte, impulsarte, reírme contigo de tonterías y celebrar cada logro, grande o chico. Disfruta tu día al máximo… te amo muchísimo. ❤️
+      </p>
+    </article>
+
+    <div class="actions">
+      <button class="action-btn btn-secondary" id="btnPosdata" type="button">💌 Ver posdata</button>
+    </div>
+
+    <div class="secret" id="notaExtra">
+      ✨ Posdata: cuando nos veamos te toca un abrazo enorme, tu comida favorita y festejar como te mereces. ¡Feliz cumpleaños, amor!
+    </div>
+
+    <div class="coupons-section">
+      <div class="coupons-title">🎟️ Toca tus cupones de cumpleaños para activarlos:</div>
+      <div class="coupons-grid">
+        <div class="coupon" data-name="Abrazo largo">🤗<br>Abrazo eterno</div>
+        <div class="coupon" data-name="Comida favorita">🍕<br>Tu comida fav</div>
+        <div class="coupon" data-name="Cita especial">🎬<br>Cita sin cel</div>
+      </div>
+    </div>
+
+    <div class="status" id="estado"></div>
+  </main>
+
+  <script>
+    const intro = document.getElementById("intro");
+    const openBtn = document.getElementById("openBtn");
+    const mainCard = document.getElementById("mainCard");
+    const estado = document.getElementById("estado");
+    const playBtn = document.getElementById("playBtn");
+    const songAudio = document.getElementById("songAudio");
+    const progressBar = document.getElementById("progressBar");
+    const eq = document.getElementById("eq");
+
+    function setPlayingUI(playing) {
+      eq.classList.toggle("playing", playing);
+      playBtn.textContent = playing ? "❚❚" : "▶";
+    }
+
+    async function startSong() {
+      try {
+        await songAudio.play();
+        setPlayingUI(true);
+        estado.textContent = "";
+      } catch {
+        setPlayingUI(false);
+        estado.textContent = "Si no suena, sube la-constante.mp3 junto a index.html o usa 'Abrir ↗'.";
+      }
+    }
+
+    openBtn.addEventListener("click", () => {
+      intro.classList.add("hidden");
+      mainCard.classList.add("visible");
+      startSong();
+    });
+
+    const btnPosdata = document.getElementById("btnPosdata");
+    const notaExtra = document.getElementById("notaExtra");
+    btnPosdata.addEventListener("click", () => {
+      const visible = notaExtra.classList.toggle("show");
+      btnPosdata.textContent = visible ? "🙈 Ocultar posdata" : "💌 Ver posdata";
+    });
+
+    document.querySelectorAll(".coupon").forEach((c) => {
+      c.addEventListener("click", () => {
+        c.classList.toggle("redeemed");
+        const name = c.getAttribute("data-name");
+        estado.textContent = c.classList.contains("redeemed")
+          ? `✅ Cupón activado: ${name}`
+          : "";
+      });
+    });
+
+    playBtn.addEventListener("click", async () => {
+      if (songAudio.paused) {
+        await startSong();
+      } else {
+        songAudio.pause();
+        setPlayingUI(false);
+      }
+    });
+
+    songAudio.addEventListener("timeupdate", () => {
+      if (songAudio.duration) {
+        progressBar.style.width = `${(songAudio.currentTime / songAudio.duration) * 100}%`;
+      }
+    });
+
+    songAudio.addEventListener("error", () => {
+      setPlayingUI(false);
+      estado.textContent = "No se encontró la-constante.mp3; usa 'Abrir ↗' para escucharla.";
+    });
+
+    songAudio.addEventListener("ended", () => setPlayingUI(false));
+  </script>
+</body>
+</html>
