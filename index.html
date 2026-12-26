@@ -388,7 +388,7 @@
       >Abrir ↗</a>
     </div>
 
-    <audio id="songAudio" src="./la-constante.mp3" preload="auto" playsinline></audio>
+    <audio id="songAudio" src="la-constante.mp3?v=3" preload="auto" playsinline></audio>
 
     <article class="letter" id="carta">
       <p>
@@ -434,14 +434,12 @@
     const progressBar = document.getElementById("progressBar");
     const eq = document.getElementById("eq");
 
-    // Lluvia de corazones (se activa al abrir la carta)
     const canvas = document.getElementById("heartsCanvas");
     const ctx = canvas.getContext("2d");
     let width = 0;
     let height = 0;
     let hearts = [];
     let rainActive = false;
-    let spawnTimer = null;
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -492,7 +490,7 @@
         h.y = Math.random() * height;
         hearts.push(h);
       }
-      spawnTimer = setInterval(() => {
+      setInterval(() => {
         if (hearts.length < 130) hearts.push(new Heart());
       }, 240);
     }
@@ -511,7 +509,6 @@
     }
     animateHearts();
 
-    // Reproducción automática al abrir la carta (sin botón de play)
     async function autoplaySong() {
       try {
         songAudio.muted = false;
