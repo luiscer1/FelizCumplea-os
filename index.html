@@ -355,9 +355,9 @@
 <body>
 
   <div class="intro-overlay" id="intro">
-    <button class="envelope-btn" id="openBtn" aria-label="Abrir sorpresa">💌</button>
+    <button class="envelope-btn" id="openBtn" aria-label="Abrir carta">💌</button>
     <div class="intro-title">Tienes una carta, Evelin</div>
-    <p class="intro-sub">Toca el sobre para abrir tu regalo de cumpleaños</p>
+    <p class="intro-sub">Toca para abrir la carta</p>
   </div>
 
   <main class="card" id="mainCard">
@@ -388,8 +388,7 @@
       >Abrir ↗</a>
     </div>
 
-    <!-- Coloca la-constante.mp3 en la misma carpeta que index.html -->
-    <audio id="songAudio" src="./la-constante.mp3" preload="metadata"></audio>
+    <audio id="songAudio" src="./la-constante.mp3" preload="auto" playsinline></audio>
 
     <article class="letter" id="carta">
       <p>
@@ -436,27 +435,52 @@
     const progressBar = document.getElementById("progressBar");
     const eq = document.getElementById("eq");
 
+    let userPaused = false;
+    let needsUnlock = false;
+
     function setPlayingUI(playing) {
       eq.classList.toggle("playing", playing);
       playBtn.textContent = playing ? "❚❚" : "▶";
     }
 
-    async function startSong() {
+    async function startSong(fromUserAction = false) {
       try {
+        songAudio.load();
         await songAudio.play();
+        userPaused = false;
+        needsUnlock = false;
         setPlayingUI(true);
         estado.textContent = "";
+        return true;
       } catch {
         setPlayingUI(false);
-        estado.textContent = "Si no suena, sube la-constante.mp3 junto a index.html o usa 'Abrir ↗'.";
+        if (!fromUserAction) {
+          needsUnlock = true;
+          estado.textContent = "Toca la pantalla o ▶ para activar el audio.";
+        } else {
+          estado.textContent = "No se pudo reproducir; usa 'Abrir ↗' para escucharla.";
+        }
+        return false;
       }
     }
+
+    // Intento silencioso/temprano al cargar (muchos navegadores lo bloquean hasta el clic)
+    window.addEventListener("DOMContentLoaded", () => {
+      songAudio.load();
+    });
 
     openBtn.addEventListener("click", () => {
       intro.classList.add("hidden");
       mainCard.classList.add("visible");
-      startSong();
+      startSong(true);
     });
+
+    // Respaldo: si el navegador bloqueó el audio al abrir, se activa en el primer toque
+    document.addEventListener("pointerdown", () => {
+      if (needsUnlock && !userPaused && songAudio.paused) {
+        startSong(true);
+      }
+    }, { passive: true });
 
     const btnPosdata = document.getElementById("btnPosdata");
     const notaExtra = document.getElementById("notaExtra");
@@ -477,12 +501,16 @@
 
     playBtn.addEventListener("click", async () => {
       if (songAudio.paused) {
-        await startSong();
+        await startSong(true);
       } else {
+        userPaused = true;
         songAudio.pause();
         setPlayingUI(false);
       }
     });
+
+    songAudio.addEventListener("play", () => setPlayingUI(true));
+    songAudio.addEventListener("pause", () => setPlayingUI(false));
 
     songAudio.addEventListener("timeupdate", () => {
       if (songAudio.duration) {
